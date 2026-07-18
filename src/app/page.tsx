@@ -203,7 +203,6 @@ export default function ClientsPage() {
       <NewClientDialog
         open={newOpen}
         onOpenChange={setNewOpen}
-        existingTypes={data?.clientTypes ?? []}
         onCreated={() => load({ search, type, lead, archived: showArchived })}
       />
     </div>

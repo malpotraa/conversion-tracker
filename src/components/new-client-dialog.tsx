@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/client-api";
+import { CLIENT_TYPES } from "@/lib/schemas";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -12,12 +13,10 @@ import { Spinner } from "@/components/ui/bits";
 export function NewClientDialog({
   open,
   onOpenChange,
-  existingTypes,
   onCreated,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
-  existingTypes: string[];
   onCreated: () => void;
 }) {
   const [name, setName] = useState("");
@@ -27,8 +26,6 @@ export function NewClientDialog({
   const [notes, setNotes] = useState("");
   const [serverSideStatus, setServerSideStatus] = useState("none");
   const [saving, setSaving] = useState(false);
-
-  const typeSuggestions = [...new Set(["Lead Gen", "E-commerce", "Hybrid", ...existingTypes])];
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,7 +39,7 @@ export function NewClientDialog({
         method: "POST",
         body: JSON.stringify({
           name: name.trim(),
-          clientType: clientType.trim() || "Lead Gen",
+          clientType,
           accountLead: accountLead.trim(),
           website: website.trim() || null,
           notes: notes.trim() || null,
@@ -69,21 +66,21 @@ export function NewClientDialog({
         <form onSubmit={submit} className="space-y-4">
           <div>
             <Label htmlFor="nc-name">Client name</Label>
-            <Input id="nc-name" autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Abode Crafted Wood Furnishings" />
+            <Input id="nc-name" autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Acme Home Services" />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label htmlFor="nc-type">Client type</Label>
-              <Input id="nc-type" list="nc-type-list" value={clientType} onChange={(e) => setClientType(e.target.value)} />
-              <datalist id="nc-type-list">
-                {typeSuggestions.map((t) => (
-                  <option key={t} value={t} />
-                ))}
-              </datalist>
+              <Label>Client type</Label>
+              <Select
+                value={clientType}
+                onValueChange={setClientType}
+                options={CLIENT_TYPES.map((t) => ({ value: t, label: t }))}
+                className="w-full"
+              />
             </div>
             <div>
               <Label htmlFor="nc-lead">Account lead</Label>
-              <Input id="nc-lead" value={accountLead} onChange={(e) => setAccountLead(e.target.value)} placeholder="e.g. Hannah" />
+              <Input id="nc-lead" value={accountLead} onChange={(e) => setAccountLead(e.target.value)} placeholder="e.g. Alex" />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">

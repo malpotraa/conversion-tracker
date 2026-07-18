@@ -22,7 +22,7 @@ checks assert that archive/restore round-trips preserve untouched fields.
 
 ## 2. Search silently became case-sensitive on PostgreSQL
 
-**Symptom:** searching "abode" found "Abode Crafted Wood Furnishings" on the
+**Symptom:** searching "acme" found "Acme Home Services" on the
 SQLite prototype but nothing on PostgreSQL.
 
 **Cause:** SQLite's `LIKE` is case-insensitive for ASCII; Postgres's isn't.

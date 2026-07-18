@@ -79,9 +79,19 @@ notes, meta_name, google_ads_name, ga4_name, linkedin_name, x_name
 
 Creating a client auto-adds exactly the platforms that have at least one non-empty name column. Rows that break naming rules are imported anyway and flagged in a warning list. Export produces the same shape, one row per conversion.
 
-## Deployment
+## Deploying to the cloud
 
-The app builds into a single container (`Dockerfile`, Next.js standalone output) and runs anywhere Docker + PostgreSQL are available. A step-by-step guide for **Google Cloud Run + Cloud SQL** — including the sharp edges we hit deploying it — is in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+The app builds into a single container (`Dockerfile`, Next.js standalone output) and runs anywhere Docker + PostgreSQL are available.
+
+**→ Full step-by-step guide: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** (Google Cloud Run + Cloud SQL — including every sharp edge we hit deploying it).
+
+The short version:
+
+1. Create a Cloud SQL PostgreSQL instance, a database, and a user.
+2. Store `DATABASE_URL`, `AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` in Secret Manager and grant the Cloud Run service account `secretAccessor` on each.
+3. Migrate + seed through the Cloud SQL Auth Proxy: `npx prisma migrate deploy`, then `SEED_PLATFORMS_ONLY=1 npm run db:seed`.
+4. `gcloud builds submit` + `gcloud run deploy` with the Cloud SQL instance attached, the secrets mounted, and `AUTH_URL` + `ALLOWED_EMAIL_DOMAIN` set as env vars.
+5. Create the Google OAuth client (Internal consent screen, redirect URI `https://<service-url>/api/auth/callback/google`), sign in, and load your data via `/import`.
 
 ## Project structure
 

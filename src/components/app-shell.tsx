@@ -207,7 +207,7 @@ function ActorPicker() {
               autoFocus
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              placeholder="e.g. Hannah"
+              placeholder="e.g. Alex"
             />
             <Button type="submit" variant="primary" size="sm" className="h-9.5">
               Save

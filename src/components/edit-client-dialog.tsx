@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/client-api";
+import { CLIENT_TYPES } from "@/lib/schemas";
 import type { ClientDetail } from "@/lib/types";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Input, Label, Textarea } from "@/components/ui/input";
@@ -81,8 +82,14 @@ export function EditClientDialog({
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label htmlFor="ec-type">Client type</Label>
-              <Input id="ec-type" value={clientType} onChange={(e) => setClientType(e.target.value)} />
+              <Label>Client type</Label>
+              <Select
+                value={clientType}
+                onValueChange={setClientType}
+                options={CLIENT_TYPES.map((t) => ({ value: t, label: t }))}
+                placeholder="Select type"
+                className="w-full"
+              />
             </div>
             <div>
               <Label htmlFor="ec-lead">Account lead</Label>

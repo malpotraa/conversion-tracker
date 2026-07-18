@@ -2,9 +2,13 @@ import { z } from "zod";
 
 export const SERVER_SIDE_STATUSES = ["none", "pending", "setup"] as const;
 
+// The only client types the app accepts — enforced here and rendered as a
+// fixed dropdown in the client dialogs.
+export const CLIENT_TYPES = ["Lead Gen", "E-commerce", "Hybrid"] as const;
+
 export const clientCreateSchema = z.object({
   name: z.string().trim().min(1).max(120),
-  clientType: z.string().trim().min(1).max(60),
+  clientType: z.enum(CLIENT_TYPES),
   accountLead: z.string().trim().min(1).max(60),
   website: z.string().trim().max(300).optional().nullable(),
   secondaryDomains: z.array(z.string().trim().min(1).max(300)).default([]),
@@ -17,7 +21,7 @@ export const clientCreateSchema = z.object({
 // would make a status-only PATCH silently reset defaulted fields.
 export const clientUpdateSchema = z.object({
   name: z.string().trim().min(1).max(120).optional(),
-  clientType: z.string().trim().min(1).max(60).optional(),
+  clientType: z.enum(CLIENT_TYPES).optional(),
   accountLead: z.string().trim().min(1).max(60).optional(),
   website: z.string().trim().max(300).nullable().optional(),
   secondaryDomains: z.array(z.string().trim().min(1).max(300)).optional(),

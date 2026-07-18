@@ -28,16 +28,16 @@ async function main() {
     return;
   }
 
-  // ---- Client 1: Abode Crafted Wood Furnishings (from the sheet) ----
-  const abode = await prisma.client.upsert({
-    where: { name: "Abode Crafted Wood Furnishings" },
+  // ---- Client 1: Acme Home Services (lead gen) ----
+  const acme = await prisma.client.upsert({
+    where: { name: "Acme Home Services" },
     update: { serverSideStatus: "setup" },
     create: {
-      name: "Abode Crafted Wood Furnishings",
+      name: "Acme Home Services",
       clientType: "Lead Gen",
-      accountLead: "Hannah",
-      website: "https://abodecraftedwood.com",
-      secondaryDomains: JSON.stringify(["https://abode-quotes.com"]),
+      accountLead: "Alex",
+      website: "https://acme-home.example.com",
+      secondaryDomains: JSON.stringify(["https://quotes.acme-home.example.com"]),
       notes: "Squeeze page for quote campaigns on secondary domain.",
       serverSideStatus: "setup",
     },
@@ -45,9 +45,9 @@ async function main() {
 
   for (const slug of ["meta", "google-ads", "ga4"]) {
     await prisma.clientPlatform.upsert({
-      where: { clientId_platformId: { clientId: abode.id, platformId: platforms[slug] } },
+      where: { clientId_platformId: { clientId: acme.id, platformId: platforms[slug] } },
       update: {},
-      create: { clientId: abode.id, platformId: platforms[slug] },
+      create: { clientId: acme.id, platformId: platforms[slug] },
     });
   }
 
@@ -59,7 +59,7 @@ async function main() {
     names?: Record<string, { n: string; stage?: string; notes?: string }>;
   };
 
-  const abodeConversions: SeedConv[] = [
+  const acmeConversions: SeedConv[] = [
     {
       name: "contact_form_submission",
       isPrimary: true,
@@ -112,12 +112,12 @@ async function main() {
   ];
 
   let order = 0;
-  for (const c of abodeConversions) {
+  for (const c of acmeConversions) {
     const conv = await prisma.conversion.upsert({
-      where: { clientId_canonicalName: { clientId: abode.id, canonicalName: c.name } },
+      where: { clientId_canonicalName: { clientId: acme.id, canonicalName: c.name } },
       update: {},
       create: {
-        clientId: abode.id,
+        clientId: acme.id,
         canonicalName: c.name,
         isPrimary: c.isPrimary ?? false,
         inMetaBundle: c.inMetaBundle ?? false,
@@ -140,31 +140,31 @@ async function main() {
     }
   }
 
-  // ---- Client 2: Peak Performance HVAC (lead gen + CallRail) ----
-  const peak = await prisma.client.upsert({
-    where: { name: "Peak Performance HVAC" },
+  // ---- Client 2: Northwind HVAC (lead gen + CallRail) ----
+  const northwind = await prisma.client.upsert({
+    where: { name: "Northwind HVAC" },
     update: { serverSideStatus: "pending" },
     create: {
-      name: "Peak Performance HVAC",
+      name: "Northwind HVAC",
       clientType: "Lead Gen",
-      accountLead: "Brad",
-      website: "https://peakhvac.com",
-      notes: "CallRail listed per service agreement — closing team (Brad).",
+      accountLead: "Jordan",
+      website: "https://northwind-hvac.example.com",
+      notes: "CallRail listed per service agreement — closing team (Jordan).",
       serverSideStatus: "pending",
     },
   });
   for (const slug of ["google-ads", "ga4", "callrail"]) {
     await prisma.clientPlatform.upsert({
-      where: { clientId_platformId: { clientId: peak.id, platformId: platforms[slug] } },
+      where: { clientId_platformId: { clientId: northwind.id, platformId: platforms[slug] } },
       update: {},
       create: {
-        clientId: peak.id,
+        clientId: northwind.id,
         platformId: platforms[slug],
-        notes: slug === "callrail" ? "Per service agreement — closing team (Brad)" : undefined,
+        notes: slug === "callrail" ? "Per service agreement — closing team (Jordan)" : undefined,
       },
     });
   }
-  const peakConvs: SeedConv[] = [
+  const northwindConvs: SeedConv[] = [
     {
       name: "quote_request",
       isPrimary: true,
@@ -191,12 +191,12 @@ async function main() {
     },
   ];
   order = 0;
-  for (const c of peakConvs) {
+  for (const c of northwindConvs) {
     const conv = await prisma.conversion.upsert({
-      where: { clientId_canonicalName: { clientId: peak.id, canonicalName: c.name } },
+      where: { clientId_canonicalName: { clientId: northwind.id, canonicalName: c.name } },
       update: {},
       create: {
-        clientId: peak.id,
+        clientId: northwind.id,
         canonicalName: c.name,
         isPrimary: c.isPrimary ?? false,
         inMetaBundle: c.inMetaBundle ?? false,
@@ -219,25 +219,25 @@ async function main() {
     }
   }
 
-  // ---- Client 3: Lumen & Oak (e-commerce) ----
-  const lumen = await prisma.client.upsert({
-    where: { name: "Lumen & Oak" },
+  // ---- Client 3: Cedar & Sage (e-commerce) ----
+  const cedar = await prisma.client.upsert({
+    where: { name: "Cedar & Sage" },
     update: {},
     create: {
-      name: "Lumen & Oak",
+      name: "Cedar & Sage",
       clientType: "E-commerce",
-      accountLead: "Hannah",
-      website: "https://lumenandoak.com",
+      accountLead: "Alex",
+      website: "https://cedarandsage.example.com",
     },
   });
   for (const slug of ["meta", "google-ads", "ga4", "linkedin"]) {
     await prisma.clientPlatform.upsert({
-      where: { clientId_platformId: { clientId: lumen.id, platformId: platforms[slug] } },
+      where: { clientId_platformId: { clientId: cedar.id, platformId: platforms[slug] } },
       update: {},
-      create: { clientId: lumen.id, platformId: platforms[slug] },
+      create: { clientId: cedar.id, platformId: platforms[slug] },
     });
   }
-  const lumenConvs: SeedConv[] = [
+  const cedarConvs: SeedConv[] = [
     {
       name: "purchase",
       isPrimary: true,
@@ -272,12 +272,12 @@ async function main() {
     },
   ];
   order = 0;
-  for (const c of lumenConvs) {
+  for (const c of cedarConvs) {
     const conv = await prisma.conversion.upsert({
-      where: { clientId_canonicalName: { clientId: lumen.id, canonicalName: c.name } },
+      where: { clientId_canonicalName: { clientId: cedar.id, canonicalName: c.name } },
       update: {},
       create: {
-        clientId: lumen.id,
+        clientId: cedar.id,
         canonicalName: c.name,
         isPrimary: c.isPrimary ?? false,
         inMetaBundle: c.inMetaBundle ?? false,
