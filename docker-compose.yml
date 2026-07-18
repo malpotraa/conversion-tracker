@@ -1,0 +1,17 @@
+# Local development database — same engine as Cloud SQL production.
+# Start with: docker compose up -d
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: convtracker
+      POSTGRES_PASSWORD: convtracker
+      POSTGRES_DB: convtracker
+    volumes:
+      - convtracker-pgdata:/var/lib/postgresql/data
+
+volumes:
+  convtracker-pgdata:

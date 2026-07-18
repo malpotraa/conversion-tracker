@@ -1,0 +1,99 @@
+generator client {
+  provider      = "prisma-client-js"
+  // native = local dev; debian-openssl-3.0.x = node:22-slim container on Cloud Run
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Platform {
+  id        String  @id @default(cuid())
+  name      String  @unique
+  slug      String  @unique
+  category  String
+  isBuiltIn Boolean @default(false)
+  sortOrder Int     @default(0)
+
+  clientPlatforms         ClientPlatform[]
+  conversionPlatformNames ConversionPlatformName[]
+}
+
+model Client {
+  id               String   @id @default(cuid())
+  name             String   @unique
+  clientType       String
+  accountLead      String
+  website          String?
+  secondaryDomains String   @default("[]")
+  notes            String?
+  status           String   @default("active")
+  serverSideStatus String   @default("none") // "none" | "pending" | "setup" — server-side tracking
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  platforms   ClientPlatform[]
+  conversions Conversion[]
+}
+
+model ClientPlatform {
+  id         String   @id @default(cuid())
+  clientId   String
+  platformId String
+  addedAt    DateTime @default(now())
+  notes      String?
+
+  client   Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  platform Platform @relation(fields: [platformId], references: [id])
+
+  @@unique([clientId, platformId])
+}
+
+model Conversion {
+  id            String   @id @default(cuid())
+  clientId      String
+  canonicalName String
+  description   String?
+  isPrimary     Boolean  @default(false)
+  inMetaBundle  Boolean  @default(false)
+  status        String   @default("active")
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  client        Client                   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  platformNames ConversionPlatformName[]
+
+  @@unique([clientId, canonicalName])
+}
+
+model ConversionPlatformName {
+  id           String   @id @default(cuid())
+  conversionId String
+  platformId   String
+  platformName String
+  setupStage   String   @default("requested") // "requested" -> "gtm_done" -> "live"
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  conversion Conversion @relation(fields: [conversionId], references: [id], onDelete: Cascade)
+  platform   Platform   @relation(fields: [platformId], references: [id])
+
+  @@unique([conversionId, platformId])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  entityType String
+  entityId   String
+  clientId   String?
+  action     String
+  changes    String
+  actor      String
+  createdAt  DateTime @default(now())
+
+  @@index([clientId, createdAt])
+}
